@@ -24,7 +24,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LocalLead — Jobs within walking distance",
+  title: "LocalLead - Jobs within walking distance",
   description:
     "Hyperlocal service marketplace. Find workers nearby in minutes, or earn on your own schedule.",
 };

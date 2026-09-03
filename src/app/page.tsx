@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-// ponytail: single-file landing, no new deps — distinctive palette + editorial type does the work
+// ponytail: single-file landing, no new deps - distinctive palette + editorial type does the work
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-[oklch(0.58_0.19_32/0.15)]">
@@ -51,7 +51,7 @@ export default function HomePage() {
           <div className="col-span-12 lg:col-span-7 lg:pr-10">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-mono tracking-wide">
               <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-              LIVE IN YOUR NEIGHBOURHOOD — 2.4 km avg match radius
+              LIVE IN YOUR NEIGHBOURHOOD - 2.4 km avg match radius
             </div>
 
             <h1
@@ -74,7 +74,7 @@ export default function HomePage() {
                 href="/login"
                 className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-[14px] font-semibold text-background hover:bg-foreground/90 transition-colors"
               >
-                Post a job — it&apos;s free
+                Post a job - it&apos;s free
                 <span aria-hidden className="text-[16px] leading-none">
                   →
                 </span>
@@ -97,7 +97,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* right: visual system — radius map + job stack */}
+          {/* right: visual system - radius map + job stack */}
           <div className="col-span-12 lg:col-span-5 relative">
             <div className="relative overflow-hidden rounded-[18px] border border-border bg-card">
               {/* subtle grid */}
@@ -113,7 +113,7 @@ export default function HomePage() {
               <div className="relative p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-mono tracking-[0.14em] uppercase text-muted-foreground">
-                    Radius view — 1.8 km
+                    Radius view - 1.8 km
                   </p>
                   <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">
                     12 nearby
@@ -157,7 +157,7 @@ export default function HomePage() {
                 {/* job ticker */}
                 <div className="mt-4 grid gap-2">
                   {[
-                    { t: "Kitchen faucet leak — urgent", d: "0.6 km · ₹450–700", s: "2 bids" },
+                    { t: "Kitchen faucet leak - urgent", d: "0.6 km · ₹450–700", s: "2 bids" },
                     { t: "2BHK deep cleaning", d: "1.1 km · ₹1,200", s: "live" },
                   ].map((j) => (
                     <div key={j.t} className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2.5">
@@ -240,7 +240,7 @@ export default function HomePage() {
                 },
               ].map((c) => (
                 <div key={c.n} className="space-y-2">
-                  <span className="text-[11px] font-mono text-muted-foreground">— {c.n}</span>
+                  <span className="text-[11px] font-mono text-muted-foreground">- {c.n}</span>
                   <h3 className="text-[15px] font-semibold leading-tight">{c.h}</h3>
                   <p className="text-[13px] leading-5 text-muted-foreground">{c.p}</p>
                 </div>
@@ -267,7 +267,7 @@ export default function HomePage() {
               One marketplace, <span className="italic font-normal">two doors.</span>
             </h2>
             <p className="max-w-[36ch] text-[13px] leading-5 text-muted-foreground">
-              Same radius engine. Two tailored experiences — posting work and finding it are fundamentally different jobs.
+              Same radius engine. Two tailored experiences - posting work and finding it are fundamentally different jobs.
             </p>
           </div>
 
@@ -284,8 +284,8 @@ export default function HomePage() {
               <h3 className="mt-2 font-[family-name:var(--font-display)] text-[22px] font-semibold leading-none">Describe. See. Choose.</h3>
               <ol className="mt-5 space-y-3 text-[13px]">
                 {[
-                  ["Describe what you need", "Title, photos, budget & timing — 30 seconds."],
-                  ["See nearby workers", "Distance, rating, rate, completion % — no hidden travel fees."],
+                  ["Describe what you need", "Title, photos, budget & timing - 30 seconds."],
+                  ["See nearby workers", "Distance, rating, rate, completion % - no hidden travel fees."],
                   ["Book & pay after", "Job status streams live. Rate when done."],
                 ].map(([title, desc], i) => (
                   <li key={title} className="flex gap-3">
@@ -363,7 +363,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 max-w-[38ch] text-[13px] leading-5 text-muted-foreground">
               Every worker card surfaces the signals that actually predict a good job: verification, completion rate, distance, and
-              recent reviews — not just an average.
+              recent reviews, not just an average.
             </p>
             <div className="mt-6 flex flex-wrap gap-2 text-[11px] font-mono">
               <span className="rounded-full border border-border bg-card px-3 py-1.5">Aadhaar · PAN verified</span>
@@ -374,9 +374,9 @@ export default function HomePage() {
           <div className="col-span-12 lg:col-span-7">
             <div className="grid gap-3 sm:grid-cols-3">
               {[
-                { q: "“Came in 20 minutes, fixed the geyser, left the bathroom cleaner than he found it.”", a: "— Priya S · 0.9 km away" },
-                { q: "“No bargaining on travel. Price was exactly as quoted.”", a: "— Aman K · 1.4 km away" },
-                { q: "“Second time hiring him. Same quality.”", a: "— Meera J · 0.5 km away" },
+                { q: "“Came in 20 minutes, fixed the geyser, left the bathroom cleaner than he found it.”", a: "- Priya S · 0.9 km away" },
+                { q: "“No bargaining on travel. Price was exactly as quoted.”", a: "- Aman K · 1.4 km away" },
+                { q: "“Second time hiring him. Same quality.”", a: "- Meera J · 0.5 km away" },
               ].map((r) => (
                 <div key={r.q} className="rounded-2xl border border-border bg-card p-4 flex flex-col">
                   <p className="text-[13px] leading-5 flex-1"> {r.q}</p>
@@ -445,7 +445,7 @@ export default function HomePage() {
                 Join LocalLead free <span aria-hidden>→</span>
               </Link>
               <p className="text-[11px] font-mono uppercase tracking-widest text-background/60 text-center sm:text-right">
-                Customers & workers — same app, same radius
+                Customers & workers - same app, same radius
               </p>
               <div className="mt-2 flex gap-6 text-[11px] font-mono text-background/60 justify-center sm:justify-end">
                 <span>● No spam guarantee</span>
