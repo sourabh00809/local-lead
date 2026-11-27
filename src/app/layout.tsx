@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Manrope, DM_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const manrope = Manrope({
   variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
@@ -24,9 +23,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LocalLead - Jobs within walking distance",
+  title: "nabor. — Good work lives closer than you think",
   description:
-    "Hyperlocal service marketplace. Find workers nearby in minutes, or earn on your own schedule.",
+    "Hyperlocal neighbourhood services marketplace. Connect with trusted, nearby people for everyday work, or turn your skills into income right around the corner.",
 };
 
 export default function RootLayout({
@@ -37,13 +36,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${dmSans.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${manrope.variable} ${dmSans.variable} ${jetbrains.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange>
           {children}
-          <ThemeToggle />
           <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>

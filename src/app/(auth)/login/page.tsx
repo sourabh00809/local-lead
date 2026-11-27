@@ -14,8 +14,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Zap, Briefcase, User, Loader2 } from "lucide-react";
+import { Briefcase, User, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { NaborLogo } from "@/components/NaborLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function LoginPage() {
       router.refresh();
     } else {
       if (!role) {
-        toast.error("Please select a role");
+        toast.error("Please select how you'd like to use Nabor");
         setLoading(false);
         return;
       }
@@ -79,37 +80,43 @@ export default function LoginPage() {
   };
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary">
-          <Zap className="h-6 w-6 text-primary-foreground" />
+    <Card className="w-full max-w-md border-[#DFE3DA] bg-white shadow-sm dark:border-white/10 dark:bg-[#182520]">
+      <CardHeader className="text-center pb-4">
+        <div className="mx-auto mb-3 flex justify-center">
+          <NaborLogo href="" size="lg" />
         </div>
-        <CardTitle className="text-2xl">LocalLead</CardTitle>
-        <CardDescription>
-          {mode === "signin" ? "Welcome back" : "Create your account"}
+        <CardTitle className="text-xl font-bold tracking-tight text-[#252923] dark:text-[#F5F2EA]">
+          {mode === "signin" ? "Welcome back, neighbour" : "Join your neighbourhood"}
+        </CardTitle>
+        <CardDescription className="text-[#69736B] dark:text-[#A9B9A5]">
+          {mode === "signin"
+            ? "Sign in to manage your jobs and requests"
+            : "Find trusted help nearby or earn from your skills"}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+        <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-[#ECEFE7] p-1 dark:bg-[#1F3029]">
           <button
+            type="button"
             onClick={() => setMode("signin")}
-            className={`rounded-md px-3 py-2 text-sm font-medium transition-all ${
+            className={`rounded-lg px-3 py-2 text-sm font-medium transition-all ${
               mode === "signin"
-                ? "bg-background shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white text-[#183D32] shadow-xs dark:bg-[#182520] dark:text-[#F5F2EA]"
+                : "text-[#69736B] hover:text-[#252923] dark:text-[#A9B9A5]"
             }`}
           >
-            Sign In
+            Log in
           </button>
           <button
+            type="button"
             onClick={() => setMode("signup")}
-            className={`rounded-md px-3 py-2 text-sm font-medium transition-all ${
+            className={`rounded-lg px-3 py-2 text-sm font-medium transition-all ${
               mode === "signup"
-                ? "bg-background shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-white text-[#183D32] shadow-xs dark:bg-[#182520] dark:text-[#F5F2EA]"
+                : "text-[#69736B] hover:text-[#252923] dark:text-[#A9B9A5]"
             }`}
           >
-            Create Account
+            Get started
           </button>
         </div>
 
@@ -122,6 +129,7 @@ export default function LoginPage() {
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              className="h-11 rounded-xl border-[#DFE3DA] bg-[#F5F2EA]/40 focus-visible:ring-[#183D32]"
               required
             />
           </div>
@@ -130,62 +138,63 @@ export default function LoginPage() {
             <Input
               id="password"
               type="password"
-              placeholder="Enter your password"
+              placeholder="At least 6 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className="h-11 rounded-xl border-[#DFE3DA] bg-[#F5F2EA]/40 focus-visible:ring-[#183D32]"
               required
               minLength={6}
             />
           </div>
 
           {mode === "signup" && (
-            <div className="space-y-2">
-              <Label>I want to</Label>
-              <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-2 pt-1">
+              <Label>How will you use Nabor?</Label>
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setRole("customer")}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border-2 p-3 transition-all ${
+                  className={`flex flex-col items-center gap-1.5 rounded-xl border-2 p-3.5 transition-all ${
                     role === "customer"
-                      ? "border-primary bg-primary/5"
-                      : "border-border/50 hover:border-muted-foreground/30"
+                      ? "border-[#183D32] bg-[#ECEFE7] dark:border-[#A9B9A5] dark:bg-[#1F3029]"
+                      : "border-[#DFE3DA] hover:border-[#A9B9A5] dark:border-white/10"
                   }`}
                 >
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-full ${
                       role === "customer"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground"
+                        ? "bg-[#183D32] text-[#F5F2EA]"
+                        : "bg-[#ECEFE7] text-[#69736B]"
                     }`}
                   >
                     <User className="h-4 w-4" />
                   </div>
-                  <span className="text-xs font-semibold">Customer</span>
-                  <span className="text-[10px] text-muted-foreground text-center leading-tight">
-                    I need a service
+                  <span className="text-xs font-semibold">Find help</span>
+                  <span className="text-[11px] text-[#69736B] text-center leading-tight dark:text-[#A9B9A5]">
+                    Post jobs & hire nearby
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole("worker")}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border-2 p-3 transition-all ${
+                  className={`flex flex-col items-center gap-1.5 rounded-xl border-2 p-3.5 transition-all ${
                     role === "worker"
-                      ? "border-primary bg-primary/5"
-                      : "border-border/50 hover:border-muted-foreground/30"
+                      ? "border-[#183D32] bg-[#ECEFE7] dark:border-[#A9B9A5] dark:bg-[#1F3029]"
+                      : "border-[#DFE3DA] hover:border-[#A9B9A5] dark:border-white/10"
                   }`}
                 >
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-full ${
                       role === "worker"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground"
+                        ? "bg-[#183D32] text-[#F5F2EA]"
+                        : "bg-[#ECEFE7] text-[#69736B]"
                     }`}
                   >
                     <Briefcase className="h-4 w-4" />
                   </div>
-                  <span className="text-xs font-semibold">Worker</span>
-                  <span className="text-[10px] text-muted-foreground text-center leading-tight">
-                    I provide services
+                  <span className="text-xs font-semibold">Earn nearby</span>
+                  <span className="text-[11px] text-[#69736B] text-center leading-tight dark:text-[#A9B9A5]">
+                    Offer skills locally
                   </span>
                 </button>
               </div>
@@ -194,30 +203,30 @@ export default function LoginPage() {
 
           <Button
             type="submit"
-            className="w-full"
+            className="h-11 w-full rounded-xl bg-[#183D32] text-[#F5F2EA] hover:bg-[#426B55] transition-colors"
             size="lg"
             disabled={loading || (mode === "signup" && !role)}
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : mode === "signin" ? (
-              "Sign In"
+              "Log in to Nabor"
             ) : (
-              "Create Account"
+              "Create Nabor account"
             )}
           </Button>
         </form>
 
         <div className="relative my-6">
-          <Separator />
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
+          <Separator className="bg-[#DFE3DA]" />
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2.5 text-xs text-[#69736B] dark:bg-[#182520] dark:text-[#A9B9A5]">
             or
           </span>
         </div>
 
         <Button
           variant="outline"
-          className="w-full gap-2"
+          className="h-11 w-full gap-2 rounded-xl border-[#DFE3DA] hover:bg-[#ECEFE7]"
           size="lg"
           onClick={handleGoogleSignIn}
           disabled={googleLoading}
@@ -246,6 +255,11 @@ export default function LoginPage() {
           )}
           Continue with Google
         </Button>
+
+        <p className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-[#69736B] dark:text-[#A9B9A5]">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#477B55]" />
+          Exact addresses are never shared publicly before booking.
+        </p>
       </CardContent>
     </Card>
   );

@@ -96,16 +96,16 @@ export default function MapView({
           icon: {
             path: window.google.maps.SymbolPath?.CIRCLE,
             scale: 10,
-            fillColor: "#2563eb",
+            fillColor: "#183D32",
             fillOpacity: 1,
-            strokeColor: "#ffffff",
+            strokeColor: "#F5F2EA",
             strokeWeight: 3,
           },
         });
 
         if (label) {
           const info = new window.google.maps.InfoWindow({
-            content: `<div style="font-size:13px;font-weight:600;padding:2px 4px;">${label}</div>`,
+            content: `<div style="font-size:13px;font-weight:600;padding:2px 4px;color:#252923;">${label}</div>`,
           });
           info.open(map, marker);
         }
@@ -115,21 +115,21 @@ export default function MapView({
             map,
             center: { lat: businessLat, lng: businessLng },
             radius: serviceAreaMiles * 1609.34,
-            fillColor: "#2563eb",
-            fillOpacity: 0.08,
-            strokeColor: "#2563eb",
-            strokeOpacity: 0.3,
-            strokeWeight: 1,
+            fillColor: "#426B55",
+            fillOpacity: 0.1,
+            strokeColor: "#183D32",
+            strokeOpacity: 0.35,
+            strokeWeight: 1.5,
           });
 
           new window.google.maps.Marker({
             position: { lat: businessLat, lng: businessLng },
             map,
-            title: "Your Business",
+            title: "Neighbourhood Centre",
             icon: {
               path: window.google.maps.SymbolPath?.CIRCLE,
               scale: 7,
-              fillColor: "#16a34a",
+              fillColor: "#D98B55",
               fillOpacity: 1,
               strokeColor: "#ffffff",
               strokeWeight: 2,

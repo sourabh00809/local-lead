@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Loader2, Plus, X, Clock, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -20,6 +19,7 @@ const TIME_SLOTS = [
 export default function SchedulePage() {
   const [loading, setLoading] = useState(true);
   const [workerId, setWorkerId] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>("offline");
   const [availability, setAvailability] = useState<WorkerAvailability[]>([]);
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [startSlot, setStartSlot] = useState("09:00");
@@ -48,17 +48,23 @@ export default function SchedulePage() {
   useEffect(() => {
     const init = async () => {
       const supabase = getSupabase();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setLoading(false); return; }
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setLoading(false);
+        return;
+      }
 
       const { data: wp } = await supabase
         .from("worker_profiles")
-        .select("id")
+        .select("id, status")
         .eq("user_id", user.id)
         .maybeSingle();
 
       if (wp) {
         setWorkerId(wp.id);
+        setStatus(wp.status);
       }
       setLoading(false);
     };
@@ -83,7 +89,7 @@ export default function SchedulePage() {
       toast.error("Slot already exists or invalid");
       return;
     }
-    toast.success("Availability added");
+    toast.success("Working hours added");
     loadAvailability();
   };
 
@@ -94,102 +100,155 @@ export default function SchedulePage() {
     toast.success("Slot removed");
   };
 
+  const toggleStatus = async () => {
+    if (!workerId) return;
+    const supabase = getSupabase();
+    const newStatus = status === "available" ? "offline" : "available";
+    await supabase
+      .from("worker_profiles")
+      .update({ status: newStatus })
+      .eq("id", workerId);
+    setStatus(newStatus);
+    toast.success(`You're now ${newStatus}`);
+  };
+
   const slotsForDay = availability.filter((a) => a.day_of_week === selectedDay);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="h-6 w-6 animate-spin text-[#69736B]" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Availability Schedule</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Set your weekly availability to receive job notifications
-        </p>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#426B55]">
+            Working hours
+          </p>
+          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[#252923] dark:text-[#F5F2EA]">
+            Availability schedule
+          </h1>
+          <p className="mt-1 text-sm text-[#69736B]">
+            Choose when you&apos;re available for neighbourhood jobs
+          </p>
+        </div>
+
+        <Button
+          variant="outline"
+          onClick={toggleStatus}
+          className={`self-start rounded-full border px-4 ${status === "available"
+              ? "border-[#477B55] bg-[#477B55]/15 text-[#183D32]"
+              : "border-[#DFE3DA] bg-white text-[#69736B]"
+            }`}
+        >
+          <span
+            className={`mr-2 h-2 w-2 rounded-full ${status === "available" ? "bg-[#477B55]" : "bg-[#69736B]"
+              }`}
+          />
+          {status === "available" ? "Available" : "Offline"}
+        </Button>
       </div>
 
       {/* Day selector */}
-      <div className="flex gap-1 overflow-x-auto pb-2">
+      <div className="flex gap-1.5 overflow-x-auto pb-2">
         {DAYS.map((day, i) => (
           <button
             key={day}
+            type="button"
             onClick={() => setSelectedDay(i)}
-            className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium transition-all ${
-              selectedDay === i
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-muted/80"
-            }`}
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition-all ${selectedDay === i
+                ? "bg-[#183D32] text-[#F5F2EA]"
+                : "bg-[#ECEFE7] text-[#69736B] hover:text-[#252923]"
+              }`}
           >
             {day.slice(0, 3)}
           </button>
         ))}
       </div>
 
-      <Card className="border-border/50">
+      <Card className="border-[#DFE3DA] bg-white shadow-none">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            {DAYS[selectedDay]} — Add Time Slot
+          <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#252923]">
+            <Clock className="h-4 w-4 text-[#426B55]" />
+            {DAYS[selectedDay]} — Add working hours
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 pt-0">
-          <div className="flex items-end gap-3">
+          <div className="flex flex-wrap items-end gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">From</label>
+              <label className="text-xs text-[#69736B]">From</label>
               <select
                 value={startSlot}
                 onChange={(e) => setStartSlot(e.target.value)}
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                className="h-10 rounded-xl border border-[#DFE3DA] bg-[#F5F2EA]/50 px-3 text-sm"
               >
-                {TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}
+                {TIME_SLOTS.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs text-muted-foreground">To</label>
+              <label className="text-xs text-[#69736B]">To</label>
               <select
                 value={endSlot}
                 onChange={(e) => setEndSlot(e.target.value)}
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                className="h-10 rounded-xl border border-[#DFE3DA] bg-[#F5F2EA]/50 px-3 text-sm"
               >
-                {TIME_SLOTS.filter((t) => t > startSlot).map((t) => <option key={t} value={t}>{t}</option>)}
+                {TIME_SLOTS.filter((t) => t > startSlot).map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
               </select>
             </div>
-            <Button size="sm" onClick={addSlot} disabled={!workerId}>
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              Add
+            <Button
+              onClick={addSlot}
+              disabled={!workerId}
+              className="h-10 rounded-full bg-[#183D32] px-5 text-[#F5F2EA] hover:bg-[#426B55]"
+            >
+              <Plus className="mr-1.5 h-3.5 w-3.5" />
+              Add slot
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      {/* Existing slots */}
-      <Card className="border-border/50">
+      <Card className="border-[#DFE3DA] bg-white shadow-none">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">
-            {DAYS[selectedDay]} Schedule ({slotsForDay.length} slots)
+          <CardTitle className="text-base font-semibold text-[#252923]">
+            {DAYS[selectedDay]} ({slotsForDay.length} slot{slotsForDay.length === 1 ? "" : "s"})
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 pt-0">
           {slotsForDay.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              No availability set for {DAYS[selectedDay].toLowerCase()}
+            <p className="py-4 text-center text-sm text-[#69736B]">
+              No hours set for {DAYS[selectedDay]}
             </p>
           ) : (
             <div className="space-y-2">
               {slotsForDay.map((slot) => (
-                <div key={slot.id} className="flex items-center justify-between rounded-lg border border-border/50 p-3">
+                <div
+                  key={slot.id}
+                  className="flex items-center justify-between rounded-xl border border-[#DFE3DA] bg-[#F5F2EA]/40 p-3.5"
+                >
                   <div className="flex items-center gap-3 text-sm">
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    <span className="font-medium">
+                    <CheckCircle2 className="h-4 w-4 text-[#477B55]" />
+                    <span className="font-medium text-[#252923]">
                       {slot.start_time.slice(0, 5)} — {slot.end_time.slice(0, 5)}
                     </span>
                   </div>
-                  <button onClick={() => removeSlot(slot.id)} className="text-muted-foreground hover:text-destructive">
+                  <button
+                    type="button"
+                    onClick={() => removeSlot(slot.id)}
+                    className="text-[#69736B] hover:text-[#B85A50]"
+                    aria-label="Remove slot"
+                  >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
@@ -198,27 +257,6 @@ export default function SchedulePage() {
           )}
         </CardContent>
       </Card>
-
-      {/* Status toggle */}
-      <Button
-        variant="outline"
-        className="w-full"
-        onClick={async () => {
-          if (!workerId) return;
-          const supabase = getSupabase();
-          const { data: wp } = await supabase
-            .from("worker_profiles")
-            .select("status")
-            .eq("id", workerId)
-            .single();
-
-          const newStatus = (wp as any)?.status === "available" ? "offline" : "available";
-          await supabase.from("worker_profiles").update({ status: newStatus }).eq("id", workerId);
-          toast.success(`You're now ${newStatus}`);
-        }}
-      >
-        Toggle Online/Offline
-      </Button>
     </div>
   );
 }

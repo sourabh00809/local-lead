@@ -11,28 +11,19 @@ import {
   MapPin,
   DollarSign,
   Clock,
-  User,
   ArrowLeft,
   Loader2,
   CheckCircle2,
-  XCircle,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { timeAgo } from "@/lib/time";
 import { toast } from "sonner";
-import type { ServiceRequest, WorkerProfile, JobApplication } from "@/types";
+import type { ServiceRequest, JobApplication } from "@/types";
 import dynamic from "next/dynamic";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), { ssr: false });
-
-const statusStyles: Record<string, { bg: string; text: string; dot: string }> = {
-  open: { bg: "bg-blue-500/10", text: "text-blue-600", dot: "bg-blue-500" },
-  assigned: { bg: "bg-amber-500/10", text: "text-amber-600", dot: "bg-amber-500" },
-  in_progress: { bg: "bg-purple-500/10", text: "text-purple-600", dot: "bg-purple-500" },
-  completed: { bg: "bg-green-500/10", text: "text-green-600", dot: "bg-green-500" },
-  cancelled: { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground/40" },
-};
 
 export default function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -63,7 +54,9 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
       if (reqData.budget_max) setBidAmount(String(reqData.budget_max));
     }
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (user) {
       const { data: wp } = await supabase
         .from("worker_profiles")
@@ -88,7 +81,9 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
     setLoading(false);
   };
 
-  useEffect(() => { loadData(); }, [id]);
+  useEffect(() => {
+    loadData();
+  }, [id]);
 
   const handleApply = async () => {
     if (!workerId || !job) return;
@@ -102,19 +97,27 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
       cover_letter: coverLetter.trim() || null,
     });
 
+    setSubmitting(false);
     if (error) {
-      toast.error("Failed to apply");
-      setSubmitting(false);
+      toast.error("Failed to submit application");
       return;
     }
 
-    toast.success("Application submitted!");
+    toast.success("Application sent to neighbour!");
     loadData();
   };
 
   const handleStatusUpdate = async (newStatus: string) => {
     const supabase = getSupabase();
-    await supabase.from("service_requests").update({ status: newStatus }).eq("id", id);
+    await supabase
+      .from("service_requests")
+      .update({
+        status: newStatus,
+        ...(newStatus === "completed"
+          ? { completed_at: new Date().toISOString() }
+          : {}),
+      })
+      .eq("id", id);
 
     if (newStatus === "completed") {
       const req = job!;
@@ -131,69 +134,95 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
         payout_status: "pending",
       });
 
-      toast.success(`Job completed! Earned $${workerPayout.toFixed(2)}`);
+      toast.success(`Job completed! Net payout: $${workerPayout.toFixed(2)}`);
+    } else {
+      toast.success(`Job marked as ${newStatus.replace("_", " ")}`);
     }
 
-    toast.success(`Job marked as ${newStatus}`);
     loadData();
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="h-6 w-6 animate-spin text-[#69736B]" />
       </div>
     );
   }
 
   if (!job) {
     return (
-      <div className="text-center py-16">
-        <p className="text-muted-foreground">Job not found</p>
-        <Link href="/worker/jobs" className="text-primary text-sm mt-2 inline-block">Back to jobs</Link>
+      <div className="py-16 text-center">
+        <p className="text-[#69736B]">Job not found</p>
+        <Link href="/worker/jobs" className="mt-2 inline-block text-sm font-medium text-[#183D32] hover:underline">
+          Back to available jobs
+        </Link>
       </div>
     );
   }
 
-  const style = statusStyles[job.status] || statusStyles.open;
   const isMyJob = workerId && job.assigned_worker_id === workerId;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <Link href="/worker/jobs" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+    <div className="mx-auto max-w-2xl space-y-6">
+      <Link
+        href="/worker/jobs"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#69736B] hover:text-[#183D32]"
+      >
         <ArrowLeft className="h-4 w-4" />
-        Back to jobs
+        Back to available jobs
       </Link>
 
-      <Card className="border-border/50">
+      <Card className="border-[#DFE3DA] bg-white shadow-none">
         <CardContent className="p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h1 className="text-xl font-bold">{job.title}</h1>
-                <Badge variant="secondary" className={`${style.bg} ${style.text}`}>
-                  {job.status}
-                </Badge>
-              </div>
-              <p className="text-sm text-muted-foreground mt-2">{job.description}</p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#252923]">
+              {job.title}
+            </h1>
+            <Badge className="bg-[#ECEFE7] text-[#183D32] capitalize">
+              {job.status.replace("_", " ")}
+            </Badge>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-[#69736B]">
+            {job.description}
+          </p>
 
-              <div className="flex flex-wrap items-center gap-4 mt-4 text-xs text-muted-foreground">
-                {job.budget_max && (
-                  <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" />
-                    {job.budget_min ? `$${job.budget_min} - $${job.budget_max}` : `Up to $${job.budget_max}`}
-                  </span>
-                )}
-                {job.location_text && (
-                  <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location_text}</span>
-                )}
-                <span className="flex items-center gap-1"><Clock className="h-3 w-3" />Posted {timeAgo(new Date(job.created_at))}</span>
-              </div>
-            </div>
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[#69736B]">
+            {job.budget_max && (
+              <span className="flex items-center gap-1 font-medium text-[#252923]">
+                <DollarSign className="h-3.5 w-3.5 text-[#426B55]" />
+                {job.budget_min
+                  ? `$${job.budget_min} – $${job.budget_max}`
+                  : `Up to $${job.budget_max}`}
+              </span>
+            )}
+            {job.location_text && (
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-[#426B55]" />
+                {isMyJob ? job.location_text : "Neighbourhood area"}
+              </span>
+            )}
+            <span className="flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" />
+              Posted {timeAgo(new Date(job.created_at))}
+            </span>
           </div>
 
+          {!isMyJob && (
+            <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#69736B]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#477B55]" />
+              Exact residential address is revealed only after the customer accepts your application.
+            </p>
+          )}
+
           {job.lat && job.lng && (
-            <div className="mt-4 rounded-lg overflow-hidden">
-              <MapView lat={job.lat} lng={job.lng} className="h-[200px]" zoom={14} />
+            <div className="mt-4 overflow-hidden rounded-2xl">
+              <MapView
+                lat={Number(job.lat)}
+                lng={Number(job.lng)}
+                className="h-[200px]"
+                zoom={isMyJob ? 15 : 13}
+              />
             </div>
           )}
         </CardContent>
@@ -201,12 +230,14 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
       {/* Apply section */}
       {job.status === "open" && !application && workerId && (
-        <Card className="border-border/50">
+        <Card className="border-[#DFE3DA] bg-white shadow-none">
           <CardContent className="p-6 space-y-4">
-            <h2 className="text-sm font-semibold">Apply for this Job</h2>
+            <h2 className="text-base font-semibold text-[#252923]">
+              Submit your application
+            </h2>
 
             <div className="space-y-2">
-              <Label htmlFor="bid">Your bid (optional)</Label>
+              <Label htmlFor="bid">Your quote / bid (optional)</Label>
               <Input
                 id="bid"
                 type="number"
@@ -214,30 +245,31 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                 value={bidAmount}
                 onChange={(e) => setBidAmount(e.target.value)}
                 placeholder={job.budget_max ? `e.g., ${job.budget_max}` : "Your price"}
-                className="h-10 w-40"
+                className="h-11 w-44 rounded-xl border-[#DFE3DA]"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="cover">Cover letter (optional)</Label>
+              <Label htmlFor="cover">Note to customer (optional)</Label>
               <Textarea
                 id="cover"
                 value={coverLetter}
                 onChange={(e) => setCoverLetter(e.target.value)}
-                placeholder="Tell the customer why you're a good fit..."
+                placeholder="Share your relevant experience and when you can arrive..."
                 rows={3}
+                className="rounded-xl border-[#DFE3DA]"
               />
             </div>
 
             <Button
               onClick={handleApply}
               disabled={submitting}
-              className="w-full"
+              className="h-11 w-full rounded-full bg-[#183D32] text-[#F5F2EA] hover:bg-[#426B55]"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                "Submit Application"
+                "Send application"
               )}
             </Button>
           </CardContent>
@@ -246,15 +278,21 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
       {/* Already applied */}
       {application && (
-        <Card className="border-border/50">
-          <CardContent className="p-6">
+        <Card className="border-[#DFE3DA] bg-[#ECEFE7]/60 shadow-none">
+          <CardContent className="p-5">
             <div className="flex items-center gap-2 text-sm">
-              <CheckCircle2 className="h-4 w-4 text-green-500" />
-              <span className="font-semibold">Application submitted</span>
-              <Badge variant="secondary" className="text-[10px]">{application.status}</Badge>
+              <CheckCircle2 className="h-4 w-4 text-[#477B55]" />
+              <span className="font-semibold text-[#252923]">
+                Application submitted
+              </span>
+              <Badge className="bg-white text-[#183D32] capitalize">
+                {application.status}
+              </Badge>
             </div>
-            {application.bid_amount && (
-              <p className="text-xs text-muted-foreground mt-2">Your bid: ${application.bid_amount}</p>
+            {application.bid_amount != null && (
+              <p className="mt-2 text-xs text-[#69736B]">
+                Your proposed quote: ${application.bid_amount}
+              </p>
             )}
           </CardContent>
         </Card>
@@ -262,15 +300,21 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
       {/* Assigned worker actions */}
       {isMyJob && job.status === "assigned" && (
-        <Button className="w-full" onClick={() => handleStatusUpdate("in_progress")}>
+        <Button
+          className="h-12 w-full rounded-full bg-[#183D32] text-[#F5F2EA] hover:bg-[#426B55]"
+          onClick={() => handleStatusUpdate("in_progress")}
+        >
           Start Job
         </Button>
       )}
 
       {isMyJob && job.status === "in_progress" && (
-        <Button className="w-full" onClick={() => handleStatusUpdate("completed")}>
+        <Button
+          className="h-12 w-full rounded-full bg-[#477B55] text-white hover:bg-[#183D32]"
+          onClick={() => handleStatusUpdate("completed")}
+        >
           <CheckCircle2 className="mr-1.5 h-4 w-4" />
-          Mark Complete
+          Mark Job Complete
         </Button>
       )}
     </div>
