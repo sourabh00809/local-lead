@@ -1,5 +1,18 @@
 import Link from "next/link";
-import { HeartHandshake, MapPin, ShieldCheck, CheckCircle2, Sparkles, Hammer, Wrench, Zap, Paintbrush, TreePine, Truck } from "lucide-react";
+import {
+  HeartHandshake,
+  MapPin,
+  ShieldCheck,
+  CheckCircle2,
+  Sparkles,
+  Hammer,
+  Wrench,
+  Zap,
+  Paintbrush,
+  TreePine,
+  Truck,
+  SlidersHorizontal,
+} from "lucide-react";
 
 const SERVICE_CATEGORIES = [
   {
